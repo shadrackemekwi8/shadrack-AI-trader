@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deriv AI Trader — Prototype</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--text:#eef4ff;--muted:#9fb0ca;--green:#22c982;--red:#ff647c;--blue:#66a8ff;--line:#263752}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111f,#101c30);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1424ee;backdrop-filter:blur(10px);z-index:2}
+.brand{font-weight:800;letter-spacing:.4px}.brand span{color:var(--green)}.status{font-size:12px;color:var(--green);border:1px solid #1e7956;padding:6px 10px;border-radius:99px}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;gap:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 8px;color:var(--muted)}select,input{background:#0c1728;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;font:inherit}label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--green);color:#062015}button.secondary{background:#243854;color:var(--text);border:1px solid #365071}button.danger{background:#542333;color:#ffdce3;border:1px solid #8e3b52}.signal{font-size:26px;font-weight:800;color:var(--green)}.pill{padding:5px 9px;border-radius:99px;background:#183c35;color:#7be5b6;font-size:12px}.chart{height:210px;background:repeating-linear-gradient(to bottom,transparent 0 41px,#263752 42px),linear-gradient(135deg,#13233b,#0e192b);border-radius:12px;position:relative;overflow:hidden}.chart svg{width:100%;height:100%}.log{font-size:13px;color:var(--muted);line-height:1.7;max-height:180px;overflow:auto}.log div{border-bottom:1px solid var(--line);padding:6px 0}.notice{border:1px solid #735d2b;background:#2b2516;color:#f6dda0;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.toggle input{width:auto}.full{width:100%}footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 24px}
+@media(max-width:760px){main{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}header{padding:13px}.metric strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand">DERIV <span>AI</span> TRADER</div><div class="status">● Prototype · Demo mode</div></header>
+<main>
+<div class="notice"><b>Prototype only:</b> This dashboard uses simulated data. It is not connected to Deriv and cannot place trades. Connect the official API only after testing in a Deriv demo account. Never share your password or API token in this page.</div>
+<section class="grid">
+ <div class="metric"><small>Account balance</small><strong id="balance">$1,000.00</strong><small>Simulated demo balance</small></div>
+ <div class="metric"><small>Today's P/L</small><strong id="pnl" style="color:var(--green)">$0.00</strong><small>Simulation only</small></div>
+ <div class="metric"><small>AI signal</small><strong class="signal" id="signal">WAIT</strong><small id="signalText">Waiting for analysis</small></div>
+ <div class="metric"><small>Bot mode</small><strong id="modeLabel" style="font-size:20px">Manual + AI</strong><small>Auto execution disabled</small></div>
+</section>
+<section class="layout">
+ <div class="panel">
+  <div class="row"><h2>Market monitor</h2><span class="pill">Synthetic indices</span></div>
+  <label for="market">Market</label><select id="market"><option>Volatility 75 Index</option><option>Volatility 100 Index</option><option>Volatility 50 Index</option><option>Volatility 25 Index</option><option>Step Index</option><option>Crash 500 Index</option><option>Boom 500 Index</option></select>
+  <div class="chart" style="margin:14px 0"><svg viewBox="0 0 700 210" preserveAspectRatio="none"><polyline fill="none" stroke="#35d69a" stroke-width="3" points="0,145 45,130 90,151 135,105 180,119 225,90 270,110 315,75 360,92 405,61 450,86 495,49 540,70 585,43 630,58 700,25"/></svg></div>
+  <div class="row"><div><h3>AI analysis</h3><div id="analysis">No live feed. Press “Run analysis” to generate a sample signal.</div></div><button class="secondary" id="analyze">Run analysis</button></div>
+ </div>
+ <div class="panel">
+  <h2>Trade controls</h2>
+  <label for="stake">Stake (USD)</label><input id="stake" type="number" min="0.35" step="0.01" value="1">
+  <label for="risk">Risk per trade</label><select id="risk"><option value="1">1% — conservative</option><option value="2">2% — moderate</option><option value="5">5% — aggressive</option></select>
+  <label for="tradeMode">Execution mode</label><select id="tradeMode"><option value="signals">AI signals only</option><option value="manual">Manual confirmation</option><option value="auto">Automatic (simulation only)</option></select>
+  <div class="toggle" style="margin:14px 0"><input type="checkbox" id="confirm" checked><label for="confirm" style="margin:0">Require confirmation before simulated trade</label></div>
+  <button class="full" id="trade">Place simulated trade</button>
+  <button class="full secondary" id="reset" style="margin-top:9px">Reset demo figures</button>
+  <p class="muted" style="font-size:12px;line-height:1.5">No real orders are sent. The auto option is a UI demonstration only.</p>
+ </div>
+</section>
+<section class="layout">
+ <div class="panel"><h2>Trade history</h2><div id="history" class="log">No simulated trades yet.</div></div>
+ <div class="panel"><h2>Connection status</h2><div class="row"><span class="muted">Deriv API</span><span class="pill" style="background:#3a2a18;color:#f5cc80">Not connected</span></div><p class="muted" style="font-size:13px;line-height:1.6">The live connection needs a registered Deriv application, an approved OAuth flow or scoped API token, and a secure backend to manage the WebSocket session.</p><button class="secondary full" id="apiInfo">Show API connection steps</button><div id="apiSteps" class="log" style="display:none;margin-top:10px">1. Register an application in the Deriv API dashboard.<br>2. Use the official authorization flow; request only required trading/read scopes.<br>3. Send the authorization result to a secure server over HTTPS.<br>4. Backend connects to Deriv WebSocket, subscribes to ticks, requests proposal quotes, then buys only after risk checks and explicit permission.<br>5. Keep tokens server-side; never put secrets in browser code.</div></div>
+</section>
+<footer>Educational prototype · Not financial advice · Synthetic indices carry substantial risk</footer>
+</main>
+<script>
+let balance=1000,pnl=0,signal='WAIT',history=[];
+const $=id=>document.getElementById(id);
+function money(n){return '$'+n.toFixed(2)}
+function render(){ $('balance').textContent=money(balance);$('pnl').textContent=money(pnl);$('pnl').style.color=pnl>=0?'var(--green)':'var(--red)';$('signal').textContent=signal;$('signal').style.color=signal==='BUY'?'var(--green)':signal==='SELL'?'var(--red)':'#d5dfef';$('modeLabel').textContent=$('tradeMode').selectedOptions[0].text; $('history').innerHTML=history.length?history.map(x=>'<div>'+x+'</div>').join(''):'No simulated trades yet.';}
+$('analyze').onclick=()=>{let r=Math.random();signal=r>.64?'BUY':r<.28?'SELL':'WAIT';let t=$('market').value;$('signalText').textContent='Sample signal · '+t;$('analysis').textContent=signal==='WAIT'?'No clear setup. Stay out until conditions improve.':signal+' sample setup generated. Verify trend, volatility and risk before any real trade.';render();};
+$('trade').onclick=()=>{if(signal==='WAIT'){alert('No BUY/SELL signal. Run analysis first.');return}let stake=Number($('stake').value);if(!Number.isFinite(stake)||stake<=0||stake>balance){alert('Enter a valid stake within the demo balance.');return}if($('confirm').checked&&!confirm('Place a simulated '+signal+' trade for '+money(stake)+'?'))return;let win=Math.random()>.52;let change=win?stake*.75:-stake;balance+=change;pnl+=change;history.unshift(new Date().toLocaleTimeString()+' · '+$('market').value+' · '+signal+' · stake '+money(stake)+' · '+(win?'sample win ':'sample loss ')+money(Math.abs(change)));signal='WAIT';$('signalText').textContent='Trade simulated. Analyse again.';render();};
+$('reset').onclick=()=>{balance=1000;pnl=0;signal='WAIT';history=[];$('analysis').textContent='Demo figures reset.';render()};
+$('tradeMode').onchange=render;$('apiInfo').onclick=()=>{$('apiSteps').style.display=$('apiSteps').style.display==='none'?'block':'none'};
+render();
+</script>
+</body></html>
